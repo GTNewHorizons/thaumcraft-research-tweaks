@@ -1,6 +1,19 @@
+import org.jetbrains.kotlin.gradle.internal.KaptWithoutKotlincTask
+
 apply plugin: 'org.jetbrains.kotlin.jvm'
 apply plugin: 'org.jetbrains.kotlin.kapt'
 apply plugin: 'com.github.gmazzo.buildconfig'
+
+def tmpdir = providers.systemProperty("java.io.tmpdir")
+
+// Forward "java.io.tmpdir" to the Mixin Annotation Processor, since kapt uses
+// processIsolation, which prevents the Gradle daemon from reading the
+// enivronment variables necessary to correctly set it.
+tasks.withType(KaptWithoutKotlincTask).configureEach {
+    if (tmpdir.isPresent()) {
+        kaptProcessJvmArgs.add("-Djava.io.tmpdir=${tmpdir.get()}")
+    }
+}
 
 buildConfig {
     packageName("elan.tweaks.thaumcraft.research.frontend.integration")
